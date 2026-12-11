@@ -3,6 +3,7 @@
 	import { displayName } from '#lib/pb.js';
 	import { daysFromToday, todayLong, parseDue, timeLabel, relativeTime, allDayDate } from '#lib/dates.js';
 	import { kind } from '#lib/kinds.js';
+	import { fileStatus, KIND_ICON } from '#lib/filetypes.js';
 	import TaskRow from '#lib/TaskRow.svelte';
 	import TaskDialog from '#lib/TaskDialog.svelte';
 	import EventDialog from '#lib/EventDialog.svelte';
@@ -92,8 +93,18 @@
 		{ label: 'Erledigt in 7 Tagen', value: doneWeek.length, sub: `${app.contacts.length} Kontakte · ${app.notes.length} Notizen`, tone: 'sand', href: '/aufgaben' }
 	]);
 
-	const verbs = { create: 'hat angelegt', update: 'hat geändert', done: 'hat erledigt', reopen: 'hat wieder geöffnet', delete: 'hat gelöscht' };
-	const targets = { tasks: 'Aufgabe', events: 'Termin', contacts: 'Kontakt', notes: 'Notiz' };
+	const verbs = {
+		create: 'hat angelegt', update: 'hat geändert', done: 'hat erledigt', reopen: 'hat wieder geöffnet', delete: 'hat gelöscht',
+		upload: 'hat hochgeladen', comment: 'hat kommentiert', handoff: 'hat weitergegeben', status: 'hat den Status geändert'
+	};
+	const targets = { tasks: 'Aufgabe', events: 'Termin', contacts: 'Kontakt', notes: 'Notiz', files: 'Datei', folders: 'Ordner' };
+
+	// ---- Dateien in Arbeit: erst die, die bei mir liegen ----
+	const workFiles = $derived(
+		app.files
+			.filter((f) => f.status !== 'freigegeben' && f.version_count > 0)
+			.toSorted((a, b) => (a.handoff_to === app.user?.id) === (b.handoff_to === app.user?.id) ? (a.updated < b.updated ? 1 : -1) : a.handoff_to === app.user?.id ? -1 : 1)
+	);
 	const recent = $derived(app.activity.slice(0, 8));
 </script>
 
@@ -204,6 +215,28 @@
 		{/each}
 	</section>
 
+	<section class="card" aria-labelledby="fw">
+		<div class="head">
+			<h2 id="fw">Dateien in Arbeit</h2>
+			<a href="/dateien">Alle Dateien</a>
+		</div>
+		{#each workFiles.slice(0, 5) as f (f.id)}
+			{@const st = fileStatus(f.status)}
+			<a class="filerow" href="/dateien/{f.id}">
+				<span class="ficon" style="background:{st.bg};color:{st.ink}"><Icon name={KIND_ICON[f.kind] ?? 'file'} size={20} /></span>
+				<span class="evinfo">
+					<span class="evt">{f.name}</span>
+					<span class="muted small">
+						{st.label}{f.handoff_to ? ` · bei ${f.handoff_to === app.user?.id ? 'dir' : displayName(f.expand?.handoff_to)}` : ''}{f.open_comments ? ` · ${f.open_comments} offene Kommentare` : ''}
+					</span>
+				</span>
+				{#if f.handoff_to === app.user?.id}<span class="pill today">für dich</span>{/if}
+			</a>
+		{:else}
+			<p class="muted">Gerade liegt nichts in Arbeit.</p>
+		{/each}
+	</section>
+
 	<section class="card" aria-labelledby="act">
 		<div class="head">
 			<h2 id="act">Was zuletzt passiert ist</h2>
@@ -291,5 +324,10 @@
 	.dot.create { background: var(--mint); }
 	.dot.done { background: var(--green-ink); }
 	.dot.delete { background: #e0662f; }
-	.dot.update, .dot.reopen { background: #7fb3f5; }
+	.dot.update, .dot.reopen, .dot.status { background: #7fb3f5; }
+	.dot.upload { background: var(--mint); }
+	.dot.comment, .dot.handoff { background: var(--sand); }
+	.filerow { display: flex; gap: 14px; align-items: center; padding: 8px 4px; border-radius: 12px; text-decoration: none; color: inherit; min-height: 52px; }
+	.filerow:hover { background: #f6f7f4; }
+	.ficon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 </style>

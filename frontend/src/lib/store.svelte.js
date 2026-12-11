@@ -11,6 +11,8 @@ export const app = $state({
 	contacts: [],
 	notes: [],
 	activity: [],
+	folders: [],
+	files: [],
 	loaded: false,
 	error: ''
 });
@@ -33,7 +35,9 @@ const sorters = {
 	events: (a, b) => (a.start < b.start ? -1 : 1),
 	contacts: (a, b) => a.name.localeCompare(b.name, 'de'),
 	notes: (a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : a.updated < b.updated ? 1 : -1),
-	activity: (a, b) => (a.created < b.created ? 1 : -1)
+	activity: (a, b) => (a.created < b.created ? 1 : -1),
+	folders: (a, b) => a.name.localeCompare(b.name, 'de'),
+	files: (a, b) => (a.updated < b.updated ? 1 : -1)
 };
 
 // Welche Felder auf Personen zeigen
@@ -42,12 +46,14 @@ const people = {
 	events: ['attendees', 'created_by'],
 	contacts: ['owner', 'created_by'],
 	notes: ['created_by'],
-	activity: ['actor']
+	activity: ['actor'],
+	folders: ['created_by'],
+	files: ['created_by', 'handoff_to']
 };
 
 function withPeople(name, rec) {
 	const find = (id) => app.users.find((u) => u.id === id);
-	const expand = {};
+	const expand = { ...(rec.expand ?? {}) };
 	for (const f of people[name]) {
 		const v = rec[f];
 		expand[f] = Array.isArray(v) ? v.map(find).filter(Boolean) : find(v);
@@ -74,12 +80,14 @@ export async function loadAll() {
 	try {
 		app.users = await pb.collection('users').getFullList({ sort: 'name' });
 		const fromDate = new Date(Date.now() - 120 * 86400000).toISOString().replace('T', ' ');
-		const [tasks, events, contacts, notes, activity] = await Promise.all([
+		const [tasks, events, contacts, notes, activity, folders, files] = await Promise.all([
 			pb.collection('tasks').getFullList(),
 			pb.collection('events').getFullList({ filter: pb.filter('start >= {:from}', { from: fromDate }) }),
 			pb.collection('contacts').getFullList(),
 			pb.collection('notes').getFullList(),
-			pb.collection('activity').getList(1, 100, { sort: '-created' }).then((r) => r.items)
+			pb.collection('activity').getList(1, 100, { sort: '-created' }).then((r) => r.items),
+			pb.collection('folders').getFullList(),
+			pb.collection('files').getFullList({ expand: 'latest' })
 		]);
 		const fill = (name, list) => (app[name] = list.map((r) => withPeople(name, r)).sort(sorters[name]));
 		fill('tasks', tasks);
@@ -87,6 +95,8 @@ export async function loadAll() {
 		fill('contacts', contacts);
 		fill('notes', notes);
 		fill('activity', activity);
+		fill('folders', folders);
+		fill('files', files);
 		app.loaded = true;
 		app.error = '';
 	} catch (err) {
@@ -95,11 +105,12 @@ export async function loadAll() {
 	}
 	if (!subscribed) {
 		subscribed = true;
-		for (const name of ['tasks', 'events', 'contacts', 'notes', 'activity']) {
+		for (const name of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files']) {
+			const opts = name === 'files' ? { expand: 'latest' } : {};
 			pb.collection(name).subscribe('*', (e) => {
 				if (e.action === 'delete') drop(name, e.record.id);
 				else put(name, e.record);
-			});
+			}, opts);
 		}
 	}
 }
@@ -139,6 +150,81 @@ export function logout() {
 	pb.realtime.unsubscribe();
 	subscribed = false;
 	pb.authStore.clear();
-	for (const k of ['tasks', 'events', 'contacts', 'notes', 'activity', 'users']) app[k] = [];
+	for (const k of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files', 'users']) app[k] = [];
 	app.loaded = false;
+}
+
+// ---- Dateien ----
+
+// Geschützte Dateien brauchen ein kurzlebiges Zugangs-Token in der Adresse.
+let fileToken = $state('');
+let tokenAt = 0;
+export const files = {
+	get token() {
+		return fileToken;
+	}
+};
+export async function refreshFileToken() {
+	if (fileToken && Date.now() - tokenAt < 4 * 3600 * 1000) return fileToken;
+	fileToken = await pb.files.getToken();
+	tokenAt = Date.now();
+	return fileToken;
+}
+
+export function versionUrl(version, thumb) {
+	if (!version?.blob) return '';
+	const q = { token: fileToken };
+	if (thumb) q.thumb = thumb;
+	return pb.files.getURL(version, version.blob, q);
+}
+
+export function downloadUrl(version) {
+	if (!version?.blob) return '';
+	return pb.files.getURL(version, version.blob, { token: fileToken, download: 1 });
+}
+
+// Hochladen mit Fortschritt (fetch kennt keinen Upload-Fortschritt, daher XMLHttpRequest)
+function sendWithProgress(form, onprogress) {
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open('POST', pb.buildURL('/api/collections/file_versions/records') + '?expand=file');
+		xhr.setRequestHeader('Authorization', pb.authStore.token);
+		xhr.upload.onprogress = (e) => e.lengthComputable && onprogress?.(e.loaded / e.total);
+		xhr.onload = () => {
+			let body = {};
+			try {
+				body = JSON.parse(xhr.responseText);
+			} catch {
+				/* leer */
+			}
+			if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+			else reject(new Error(body.message || 'Upload fehlgeschlagen'));
+		};
+		xhr.onerror = () => reject(new Error('Keine Verbindung zum Server'));
+		xhr.send(form);
+	});
+}
+
+export async function uploadVersion(fileId, blob, note, onprogress) {
+	const form = new FormData();
+	form.append('file', fileId);
+	form.append('mime', blob.type || 'application/octet-stream');
+	form.append('size', String(blob.size));
+	form.append('note', note ?? '');
+	form.append('blob', blob);
+	return sendWithProgress(form, onprogress);
+}
+
+// Neue Datei: erst den Eintrag anlegen, dann die erste Version hochladen
+export async function uploadNewFile(blob, folderId, onprogress) {
+	const rec = await pb.collection('files').create({ name: blob.name, folder: folderId || '' });
+	put('files', rec);
+	try {
+		await uploadVersion(rec.id, blob, '', onprogress);
+	} catch (err) {
+		await pb.collection('files').delete(rec.id).catch(() => {});
+		drop('files', rec.id);
+		throw err;
+	}
+	return rec;
 }

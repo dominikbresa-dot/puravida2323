@@ -8,8 +8,15 @@ Läuft auf einem eigenen Server in Deutschland (Hetzner), Daten bleiben in der E
 **Etappe 1 (fertig):** Anmeldung, Aufgaben (anlegen, zuweisen, Fälligkeit, Status, abhaken),
 Listen- und Board-Ansicht, Startseite mit Kennzahlen, Live-Aktualisierung zwischen allen Geräten.
 
-Nächste Etappen: Kalender mit Handy-Abo, Kontakte, Notizen, Dashboard ausbauen, Server online,
-E-Mail-Erinnerungen, Dateiablage, Wochenprotokoll zu Aufgaben, Zeitstrahl.
+**Etappe 2 (fertig):** Kalender mit Handy-Abo (iCal), Kontakte, Notizen, Verlauf, Dashboard.
+
+**Etappe 3 (fertig):** Dateiablage mit Ordnern, Upload mit Fortschritt, Vorschau für Fotos, Videos,
+Audio und PDF, Versionen, Kommentare mit Markierung im Foto und Zeitstempel im Video,
+Status (In Arbeit, Zur Prüfung, Freigegeben) und Weitergabe mit automatischer Aufgabe.
+Dateien sind geschützt und nur angemeldet mit Token abrufbar.
+
+Nächste Etappen: Server online (Hetzner, Object Storage, Backups, E-Mail-Erinnerungen),
+gemeinsames Bearbeiten von Office-Dateien, Wochenprotokoll zu Aufgaben, Zeitstrahl.
 
 ## Aufbau
 

@@ -19,8 +19,8 @@
 		{ href: '/kalender', label: 'Kalender', icon: 'calendar' },
 		{ href: '/kontakte', label: 'Kontakte', icon: 'people' },
 		{ href: '/notizen', label: 'Notizen', icon: 'note' },
+		{ href: '/dateien', label: 'Dateien', icon: 'folder' },
 		{ href: null, label: 'Projekte', icon: 'timeline', soon: true },
-		{ href: null, label: 'Dateien', icon: 'folder', soon: true },
 		{ href: null, label: 'Protokolle', icon: 'doc', soon: true }
 	];
 

@@ -5,7 +5,7 @@
 onRecordCreateRequest((e) => {
   e.next();
   require(`${__hooks}/activity.js`).log(e.app, e.auth, "create", e.record.collection().name, e.record);
-}, "tasks", "events", "contacts", "notes");
+}, "tasks", "events", "contacts", "notes", "folders", "files");
 
 onRecordUpdateRequest((e) => {
   const before = e.record.original().get("status");
@@ -22,7 +22,7 @@ onRecordUpdateRequest((e) => {
 onRecordDeleteRequest((e) => {
   e.next();
   require(`${__hooks}/activity.js`).log(e.app, e.auth, "delete", e.record.collection().name, e.record);
-}, "tasks", "events", "contacts", "notes");
+}, "tasks", "events", "contacts", "notes", "folders", "files");
 
 // Ersteller automatisch setzen
 onRecordCreateRequest((e) => {

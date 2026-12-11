@@ -16,10 +16,12 @@
 	const nav = [
 		{ href: '/', label: 'Start', icon: 'home' },
 		{ href: '/aufgaben', label: 'Aufgaben', icon: 'check' },
-		{ href: null, label: 'Kalender', icon: 'calendar', soon: true },
+		{ href: '/kalender', label: 'Kalender', icon: 'calendar' },
+		{ href: '/kontakte', label: 'Kontakte', icon: 'people' },
+		{ href: '/notizen', label: 'Notizen', icon: 'note' },
 		{ href: null, label: 'Projekte', icon: 'timeline', soon: true },
 		{ href: null, label: 'Dateien', icon: 'folder', soon: true },
-		{ href: null, label: 'Kontakte', icon: 'people', soon: true }
+		{ href: null, label: 'Protokolle', icon: 'doc', soon: true }
 	];
 
 	const isLogin = $derived(page.url.pathname.startsWith('/login'));
@@ -70,6 +72,11 @@
 					</li>
 				{/each}
 			</ul>
+			<div class="promo">
+				<span class="k">Wochencall</span>
+				<span class="t">Protokoll hochladen, Aufgaben entstehen automatisch</span>
+				<span class="soonpill">kommt in Etappe 5</span>
+			</div>
 			<div class="me">
 				<span class="avatar" aria-hidden="true">{initials(app.user)}</span>
 				<span class="who">{displayName(app.user)}</span>
@@ -163,8 +170,33 @@
 		border-radius: 6px;
 		padding: 0 6px;
 	}
-	.me {
+	.promo {
 		margin-top: auto;
+		background: var(--forest-2);
+		border-radius: 14px;
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.promo .k {
+		font-size: 13px;
+		color: #a9c2b6;
+	}
+	.promo .t {
+		font-weight: 600;
+		font-size: 15px;
+	}
+	.soonpill {
+		align-self: flex-start;
+		font-size: 12px;
+		font-weight: 600;
+		border: 1px solid #3c5a4c;
+		border-radius: 6px;
+		padding: 2px 8px;
+		color: #c9dad1;
+	}
+	.me {
 		display: flex;
 		align-items: center;
 		gap: 10px;
@@ -236,8 +268,8 @@
 		.soon {
 			display: none !important;
 		}
-		.me {
-			margin-top: 0;
+		.promo {
+			display: none;
 		}
 	}
 </style>

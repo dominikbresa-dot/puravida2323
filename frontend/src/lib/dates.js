@@ -58,3 +58,59 @@ export function fromInputDate(value) {
 export function todayLong() {
 	return new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+// ---- Termine ----
+
+// PocketBase-Wert -> Date
+export function toDate(value) {
+	return parseDue(value);
+}
+
+// Date -> PocketBase-Wert (UTC)
+export function toPb(date) {
+	return date.toISOString().replace('T', ' ');
+}
+
+// PocketBase-Wert -> Wert für <input type="datetime-local"> (lokale Zeit)
+export function toInputDateTime(value) {
+	const d = parseDue(value);
+	if (!d) return '';
+	const p = (n) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// Wert aus <input type="datetime-local"> -> PocketBase-Wert
+export function fromInputDateTime(value) {
+	return value ? toPb(new Date(value)) : '';
+}
+
+// Ganztägig: nur das Datum zählt, gespeichert wird 12:00 UTC
+export function allDayDate(value) {
+	const d = parseDue(value);
+	if (!d) return '';
+	return d.toISOString().slice(0, 10);
+}
+
+export function timeLabel(value) {
+	const d = parseDue(value);
+	return d ? d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+}
+
+export function shortDay(value) {
+	const d = parseDue(value);
+	return d ? { day: WD[d.getDay()], num: d.getDate() } : { day: '', num: '' };
+}
+
+export function relativeTime(value) {
+	const d = parseDue(value);
+	if (!d) return '';
+	const min = Math.round((Date.now() - d.getTime()) / 60000);
+	if (min < 1) return 'gerade eben';
+	if (min < 60) return `vor ${min} Min.`;
+	const h = Math.round(min / 60);
+	if (h < 24) return `vor ${h} Std.`;
+	const days = Math.round(h / 24);
+	if (days === 1) return 'gestern';
+	if (days < 7) return `vor ${days} Tagen`;
+	return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+}

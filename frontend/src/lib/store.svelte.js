@@ -1,4 +1,4 @@
-import { pb } from '#lib/pb.js';
+import { pb, DEMO } from '#lib/pb.js';
 
 // Gemeinsamer Zustand der App: angemeldete Person, Team und alle Daten.
 // Änderungen von anderen kommen live über PocketBase Realtime herein.
@@ -198,6 +198,20 @@ export function downloadUrl(version) {
 
 // Hochladen mit Fortschritt (fetch kennt keinen Upload-Fortschritt, daher XMLHttpRequest)
 function sendWithProgress(form, onprogress) {
+	if (DEMO) {
+		// Demo: Fortschritt nur vorspielen
+		return new Promise((resolve, reject) => {
+			let p = 0;
+			const tick = setInterval(() => {
+				p = Math.min(1, p + 0.2);
+				onprogress?.(p);
+				if (p >= 1) {
+					clearInterval(tick);
+					pb.collection('file_versions').create(form).then(resolve, reject);
+				}
+			}, 120);
+		});
+	}
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', pb.buildURL('/api/collections/file_versions/records') + '?expand=file');

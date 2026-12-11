@@ -6,3 +6,5 @@ backend/pocketbase
 *.log
 .DS_Store
 .env
+demo-build/
+scripts/demo-media/Protokoll_Wochencall.pdf

@@ -1,4 +1,5 @@
 <script>
+	import { prefs } from '#lib/prefs.js';
 	import { goto } from '$app/navigation';
 	import { app } from '#lib/store.svelte.js';
 	import { displayName } from '#lib/pb.js';
@@ -9,13 +10,13 @@
 	import TaskDialog from '#lib/TaskDialog.svelte';
 	import Icon from '#lib/Icon.svelte';
 
-	let months = $state(Number(localStorage.getItem('tl-months')) || 6);
+	let months = $state(Number(prefs.get('tl-months')) || 6);
 	let offset = $state(0);
 	let editing = $state(undefined);
 	let editingTask = $state(undefined);
 	let showDone = $state(false);
 
-	$effect(() => localStorage.setItem('tl-months', String(months)));
+	$effect(() => prefs.set('tl-months', String(months)));
 
 	const visible = $derived(app.projects.filter((p) => showDone || p.status !== 'fertig'));
 

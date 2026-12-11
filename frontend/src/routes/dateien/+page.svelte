@@ -8,7 +8,12 @@
 	import FolderDialog from '#lib/FolderDialog.svelte';
 	import Icon from '#lib/Icon.svelte';
 
-	const folderId = $derived(page.url.searchParams.get('ordner') ?? '');
+	// Ordner steht in der Adresse (?ordner=…), in der Demo hinter dem #
+	const folderId = $derived.by(() => {
+		const url = page.url;
+		const q = location.hash.includes('?') ? location.hash.split('?')[1] : url.search;
+		return new URLSearchParams(q).get('ordner') ?? '';
+	});
 	const current = $derived(app.folders.find((f) => f.id === folderId));
 
 	let q = $state('');

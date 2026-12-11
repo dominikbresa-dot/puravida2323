@@ -1,4 +1,5 @@
 <script>
+	import { prefs } from '#lib/prefs.js';
 	import { onMount } from 'svelte';
 	import { Calendar } from '@fullcalendar/core';
 	import deLocale from '@fullcalendar/core/locales/de';
@@ -19,9 +20,9 @@
 	let editingEvent = $state(undefined);
 	let editingTask = $state(undefined);
 	let showAbo = $state(false);
-	let showTasks = $state(localStorage.getItem('kalender-aufgaben') !== 'nein');
+	let showTasks = $state(prefs.get('kalender-aufgaben') !== 'nein');
 	let title = $state('');
-	let view = $state(localStorage.getItem('kalender-ansicht') ?? (window.innerWidth < 700 ? 'listWeek' : 'dayGridMonth'));
+	let view = $state(prefs.get('kalender-ansicht') ?? (window.innerWidth < 700 ? 'listWeek' : 'dayGridMonth'));
 
 	const views = [
 		{ id: 'dayGridMonth', label: 'Monat' },
@@ -136,11 +137,11 @@
 	});
 
 	$effect(() => {
-		localStorage.setItem('kalender-ansicht', view);
+		prefs.set('kalender-ansicht', view);
 		calendar?.changeView(view);
 	});
 
-	$effect(() => localStorage.setItem('kalender-aufgaben', showTasks ? 'ja' : 'nein'));
+	$effect(() => prefs.set('kalender-aufgaben', showTasks ? 'ja' : 'nein'));
 </script>
 
 <svelte:head><title>Kalender · SynerGrow</title></svelte:head>

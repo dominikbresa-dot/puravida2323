@@ -8,7 +8,8 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { app, loadAll, logout } from '#lib/store.svelte.js';
-	import { displayName, initials } from '#lib/pb.js';
+	import { displayName, initials, DEMO } from '#lib/pb.js';
+	import { resetDemo } from '#lib/demo/pb.js';
 	import Icon from '#lib/Icon.svelte';
 
 	let { children } = $props();
@@ -36,7 +37,8 @@
 
 	function active(href) {
 		if (!href) return false;
-		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+		const h = href.replace(/^#/, '');
+		return h === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(h);
 	}
 
 	async function doLogout() {
@@ -86,6 +88,12 @@
 			</div>
 		</nav>
 		<main class="content">
+			{#if DEMO}
+				<div class="demo" role="note">
+					<span><strong>Demo mit Beispieldaten.</strong> Alles klickbar. Änderungen bleiben nur in diesem Browser, hochgeladene Dateien bis zum Neuladen.</span>
+					<button class="btn ghost small" onclick={resetDemo}>Demo zurücksetzen</button>
+				</div>
+			{/if}
 			{#if app.error}
 				<p class="error" role="alert">{app.error}</p>
 			{/if}
@@ -95,6 +103,8 @@
 {/if}
 
 <style>
+	.demo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fbf0d9; color: #4a3608; border-radius: 14px; padding: 10px 14px; margin-bottom: 18px; font-size: 14px; }
+	.demo .small { min-height: 38px; font-size: 13px; }
 	.shell {
 		min-height: 100vh;
 		display: flex;

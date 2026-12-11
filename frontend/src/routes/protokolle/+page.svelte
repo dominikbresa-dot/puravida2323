@@ -1,6 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
-	import { pb } from '#lib/pb.js';
+	import { pb, DEMO } from '#lib/pb.js';
 	import { app, saveRecord } from '#lib/store.svelte.js';
 	import { pdfToText, parseProtocol } from '#lib/protocol.js';
 	import { fromInputDate, allDayDate } from '#lib/dates.js';
@@ -47,6 +47,13 @@
 		}
 	}
 
+	// Demo: das Kontora-Protokoll vom 10.12. als Beispiel einlesen
+	async function loadExample() {
+		const res = await fetch(new URL('demo/Protokoll_Wochencall.pdf', document.baseURI));
+		const blob = await res.blob();
+		handle(new File([blob], 'Protokoll_Wochencall.pdf', { type: 'application/pdf' }));
+	}
+
 	function onDrop(e) {
 		e.preventDefault();
 		dragging = false;
@@ -83,7 +90,12 @@
 	{:else}
 		<strong>Protokoll als PDF hierher ziehen</strong>
 		<span class="muted">zum Beispiel aus Kontora. Daraus werden Aufgaben mit Person, Frist und Erinnerung, die du vorher prüfst.</span>
-		<button class="btn mint" onclick={() => picker.click()}><Icon name="upload" size={18} /> PDF auswählen</button>
+		<span class="btns">
+			<button class="btn mint" onclick={() => picker.click()}><Icon name="upload" size={18} /> PDF auswählen</button>
+			{#if DEMO}
+				<button class="btn ghost" onclick={loadExample}>Beispielprotokoll laden</button>
+			{/if}
+		</span>
 	{/if}
 	<input bind:this={picker} type="file" accept="application/pdf,.pdf" hidden onchange={(e) => { handle(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
 	{#if error}<p class="err" role="alert">{error}</p>{/if}
@@ -122,6 +134,7 @@
 	.drop .muted { max-width: 520px; }
 	.ic { width: 64px; height: 64px; border-radius: 18px; background: var(--forest); color: var(--mint); display: flex; align-items: center; justify-content: center; }
 	.err { color: var(--late-ink); margin: 6px 0 0; }
+	.btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 	.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--mint-soft); border-top-color: var(--mint); animation: spin 0.8s linear infinite; }
 	@keyframes spin { to { transform: rotate(360deg); } }
 	.list { display: flex; flex-direction: column; gap: 10px; }

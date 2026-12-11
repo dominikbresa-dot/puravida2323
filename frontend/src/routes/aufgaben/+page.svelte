@@ -1,4 +1,5 @@
 <script>
+	import { prefs } from '#lib/prefs.js';
 	import { app, setStatus } from '#lib/store.svelte.js';
 	import { STATUS, displayName } from '#lib/pb.js';
 	import { dueLabel, dueTone } from '#lib/dates.js';
@@ -6,12 +7,12 @@
 	import TaskDialog from '#lib/TaskDialog.svelte';
 	import Icon from '#lib/Icon.svelte';
 
-	let view = $state(localStorage.getItem('aufgaben-ansicht') ?? 'liste');
+	let view = $state(prefs.get('aufgaben-ansicht') ?? 'liste');
 	let filter = $state('alle');
 	let showDone = $state(false);
 	let editing = $state(undefined); // undefined = zu, null = neu, Objekt = bearbeiten
 
-	$effect(() => localStorage.setItem('aufgaben-ansicht', view));
+	$effect(() => prefs.set('aufgaben-ansicht', view));
 
 	const filters = [
 		{ id: 'alle', label: 'Alle' },

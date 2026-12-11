@@ -1,0 +1,169 @@
+/* SynerGrow Grundstil: Farben und Schriften aus dem Dashboard-Entwurf */
+:root {
+	--forest: #12241d;
+	--forest-2: #1c3329;
+	--mint: #3dd68c;
+	--mint-soft: #e3efe8;
+	--green-ink: #1f6b52;
+	--sand: #f2c46d;
+	--ground: #eef0eb;
+	--line: #e3e6df;
+	--card: #ffffff;
+	--ink: #14171c;
+	--muted: #555c55;
+	--late-bg: #fbe7d9;
+	--late-ink: #8a3410;
+	--blue-bg: #e6eefb;
+	--blue-ink: #0b2548;
+	--radius: 18px;
+	--font: 'Inter', system-ui, sans-serif;
+	--display: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	background: var(--ground);
+	color: var(--ink);
+	font-family: var(--font);
+	font-size: 15px;
+	line-height: 1.45;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--display);
+	margin: 0;
+	letter-spacing: -0.3px;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+a {
+	color: var(--green-ink);
+}
+
+.card {
+	background: var(--card);
+	border-radius: var(--radius);
+	padding: 24px;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 10px;
+	border: 0;
+	font-weight: 600;
+	font-size: 14px;
+	cursor: pointer;
+	text-decoration: none;
+	background: var(--ink);
+	color: #fff;
+}
+.btn:hover {
+	filter: brightness(1.15);
+}
+.btn.mint {
+	background: var(--mint);
+	color: var(--forest);
+}
+.btn.ghost {
+	background: transparent;
+	color: var(--ink);
+	border: 1px solid #d7dbd3;
+}
+.btn.danger {
+	background: var(--late-bg);
+	color: var(--late-ink);
+}
+.btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--muted);
+}
+.field input,
+.field select,
+.field textarea {
+	min-height: 44px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid #d7dbd3;
+	background: #fff;
+	font-size: 15px;
+	font-weight: 400;
+	color: var(--ink);
+}
+.field textarea {
+	min-height: 100px;
+	resize: vertical;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+	outline: 2px solid var(--mint);
+	outline-offset: 1px;
+	border-color: transparent;
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 6px;
+	background: var(--ground);
+	color: #3d433d;
+	white-space: nowrap;
+}
+.pill.today,
+.pill.late {
+	background: var(--late-bg);
+	color: var(--late-ink);
+}
+.pill.done {
+	background: var(--mint-soft);
+	color: var(--green-ink);
+}
+.pill.progress {
+	background: var(--blue-bg);
+	color: var(--blue-ink);
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

@@ -1,0 +1,8 @@
+node_modules/
+frontend/.svelte-kit/
+backend/pb_data/
+backend/pb_public/
+backend/pocketbase
+*.log
+.DS_Store
+.env

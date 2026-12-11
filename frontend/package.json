@@ -24,6 +24,7 @@
     "@fullcalendar/interaction": "^6.1.22",
     "@fullcalendar/list": "^6.1.22",
     "@fullcalendar/timegrid": "^6.1.22",
+    "pdfjs-dist": "^6.5.438",
     "pocketbase": "^0.29.0"
   },
   "imports": {

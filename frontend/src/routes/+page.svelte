@@ -5,6 +5,8 @@
 	import { kind } from '#lib/kinds.js';
 	import { fileStatus, KIND_ICON } from '#lib/filetypes.js';
 	import TaskRow from '#lib/TaskRow.svelte';
+	import Timeline from '#lib/Timeline.svelte';
+	import { goto } from '$app/navigation';
 	import TaskDialog from '#lib/TaskDialog.svelte';
 	import EventDialog from '#lib/EventDialog.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -95,9 +97,10 @@
 
 	const verbs = {
 		create: 'hat angelegt', update: 'hat geändert', done: 'hat erledigt', reopen: 'hat wieder geöffnet', delete: 'hat gelöscht',
-		upload: 'hat hochgeladen', comment: 'hat kommentiert', handoff: 'hat weitergegeben', status: 'hat den Status geändert'
+		upload: 'hat hochgeladen', comment: 'hat kommentiert', handoff: 'hat weitergegeben', status: 'hat den Status geändert',
+		protocol: 'hat Aufgaben angelegt aus'
 	};
-	const targets = { tasks: 'Aufgabe', events: 'Termin', contacts: 'Kontakt', notes: 'Notiz', files: 'Datei', folders: 'Ordner' };
+	const targets = { tasks: 'Aufgabe', events: 'Termin', contacts: 'Kontakt', notes: 'Notiz', files: 'Datei', folders: 'Ordner', projects: 'Projekt', protocols: 'Protokoll' };
 
 	// ---- Dateien in Arbeit: erst die, die bei mir liegen ----
 	const workFiles = $derived(
@@ -170,6 +173,16 @@
 		<span><i class="dash"></i>Aufgabe fällig</span>
 	</div>
 </section>
+
+{#if app.projects.some((p) => p.status !== 'fertig')}
+	<section class="card tlcard" aria-labelledby="tlh">
+		<div class="head">
+			<h2 id="tlh">Projekte im Zeitstrahl</h2>
+			<a href="/projekte">Alle Projekte</a>
+		</div>
+		<Timeline projects={app.projects.filter((p) => p.status !== 'fertig')} months={3} showLoose={false} compact onproject={(p) => goto(`/projekte/${p.id}`)} ontask={(t) => (editingTask = t)} />
+	</section>
+{/if}
 
 <div class="grid">
 	<section class="card" aria-labelledby="mine">
@@ -327,6 +340,7 @@
 	.dot.update, .dot.reopen, .dot.status { background: #7fb3f5; }
 	.dot.upload { background: var(--mint); }
 	.dot.comment, .dot.handoff { background: var(--sand); }
+	.tlcard { margin-bottom: 24px; padding-bottom: 14px; }
 	.filerow { display: flex; gap: 14px; align-items: center; padding: 8px 4px; border-radius: 12px; text-decoration: none; color: inherit; min-height: 52px; }
 	.filerow:hover { background: #f6f7f4; }
 	.ficon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }

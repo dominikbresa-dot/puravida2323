@@ -21,6 +21,7 @@
 	let endTime = $state(toInputDateTime(start.end));
 	let location = $state(start.location ?? '');
 	let description = $state(start.description ?? '');
+	let project = $state(start.project ?? '');
 	let attendees = $state([...(start.attendees ?? (app.user ? [app.user.id] : []))]);
 	let busy = $state(false);
 	let error = $state('');
@@ -65,7 +66,7 @@
 		try {
 			await saveRecord(
 				'events',
-				{ ...data, title: title.trim(), kind: kindId, location, description, attendees },
+				{ ...data, title: title.trim(), kind: kindId, location, description, attendees, project },
 				isNew ? undefined : start.id
 			);
 			onclose();
@@ -134,6 +135,16 @@
 			Ort oder Link
 			<input bind:value={location} maxlength="300" placeholder="z. B. Video-Call oder Adresse" />
 		</label>
+
+		{#if app.projects.length}
+			<label class="field">
+				Projekt
+				<select bind:value={project}>
+					<option value="">Kein Projekt</option>
+					{#each app.projects as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+				</select>
+			</label>
+		{/if}
 
 		<fieldset>
 			<legend>Wer ist dabei?</legend>

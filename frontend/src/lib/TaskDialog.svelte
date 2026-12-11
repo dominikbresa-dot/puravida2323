@@ -2,6 +2,7 @@
 	import { app, saveTask, deleteTask } from '#lib/store.svelte.js';
 	import { STATUS, displayName } from '#lib/pb.js';
 	import { toInputDate, fromInputDate } from '#lib/dates.js';
+	import { REMINDERS } from '#lib/kinds.js';
 	import Icon from '#lib/Icon.svelte';
 	import { untrack } from 'svelte';
 
@@ -16,6 +17,9 @@
 	let assignee = $state(start?.assignee ?? app.user?.id ?? '');
 	let due = $state(toInputDate(start?.due));
 	let status = $state(start?.status ?? 'offen');
+	let project = $state(start?.project ?? '');
+	let reminder = $state(start?.reminder || 'am_tag');
+	const isNew = !start?.id;
 	let busy = $state(false);
 	let error = $state('');
 	let confirmDelete = $state(false);
@@ -31,8 +35,8 @@
 		error = '';
 		try {
 			await saveTask(
-				{ title: title.trim(), description, assignee: assignee || '', due: fromInputDate(due), status },
-				task?.id
+				{ title: title.trim(), description, assignee: assignee || '', due: fromInputDate(due), status, project, reminder },
+				isNew ? undefined : start.id
 			);
 			onclose();
 		} catch (err) {
@@ -46,7 +50,7 @@
 	async function remove() {
 		busy = true;
 		try {
-			await deleteTask(task.id);
+			await deleteTask(start.id);
 			onclose();
 		} catch {
 			error = 'Löschen hat nicht geklappt.';
@@ -59,7 +63,7 @@
 <dialog bind:this={dialog} onclose={onclose} aria-labelledby="dlg-title">
 	<form onsubmit={save}>
 		<header>
-			<h2 id="dlg-title">{task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'}</h2>
+			<h2 id="dlg-title">{isNew ? 'Neue Aufgabe' : 'Aufgabe bearbeiten'}</h2>
 			<button type="button" class="x" onclick={() => dialog.close()} aria-label="Schließen"><Icon name="close" /></button>
 		</header>
 
@@ -85,6 +89,24 @@
 			</label>
 		</div>
 
+		<div class="row">
+			<label class="field">
+				Projekt
+				<select bind:value={project}>
+					<option value="">Kein Projekt</option>
+					{#each app.projects as p (p.id)}
+						<option value={p.id}>{p.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="field">
+				Erinnerung
+				<select bind:value={reminder} disabled={!due}>
+					{#each REMINDERS as r (r.id)}<option value={r.id}>{r.label}</option>{/each}
+				</select>
+			</label>
+		</div>
+
 		<fieldset>
 			<legend>Status</legend>
 			<div class="seg">
@@ -105,7 +127,7 @@
 		{#if error}<p class="err" role="alert">{error}</p>{/if}
 
 		<footer>
-			{#if task}
+			{#if !isNew}
 				{#if confirmDelete}
 					<button type="button" class="btn danger" onclick={remove} disabled={busy}>Wirklich löschen</button>
 				{:else}

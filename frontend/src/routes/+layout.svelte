@@ -20,8 +20,8 @@
 		{ href: '/kontakte', label: 'Kontakte', icon: 'people' },
 		{ href: '/notizen', label: 'Notizen', icon: 'note' },
 		{ href: '/dateien', label: 'Dateien', icon: 'folder' },
-		{ href: null, label: 'Projekte', icon: 'timeline', soon: true },
-		{ href: null, label: 'Protokolle', icon: 'doc', soon: true }
+		{ href: '/projekte', label: 'Projekte', icon: 'timeline' },
+		{ href: '/protokolle', label: 'Protokolle', icon: 'doc' }
 	];
 
 	const isLogin = $derived(page.url.pathname.startsWith('/login'));
@@ -72,11 +72,11 @@
 					</li>
 				{/each}
 			</ul>
-			<div class="promo">
+			<a class="promo" href="/protokolle">
 				<span class="k">Wochencall</span>
 				<span class="t">Protokoll hochladen, Aufgaben entstehen automatisch</span>
-				<span class="soonpill">kommt in Etappe 5</span>
-			</div>
+				<span class="soonpill">PDF hochladen</span>
+			</a>
 			<div class="me">
 				<span class="avatar" aria-hidden="true">{initials(app.user)}</span>
 				<span class="who">{displayName(app.user)}</span>
@@ -178,6 +178,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
+		color: #fff;
+		text-decoration: none;
+	}
+	.promo:hover {
+		box-shadow: 0 0 0 2px var(--mint);
 	}
 	.promo .k {
 		font-size: 13px;
@@ -191,10 +196,10 @@
 		align-self: flex-start;
 		font-size: 12px;
 		font-weight: 600;
-		border: 1px solid #3c5a4c;
 		border-radius: 6px;
-		padding: 2px 8px;
-		color: #c9dad1;
+		padding: 3px 9px;
+		background: var(--mint);
+		color: var(--forest);
 	}
 	.me {
 		display: flex;

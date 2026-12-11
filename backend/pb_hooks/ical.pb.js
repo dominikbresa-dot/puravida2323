@@ -64,15 +64,19 @@ routerAdd("GET", "/api/ical/{token}/synergrow.ics", (e) => {
     lines.push("END:VEVENT");
   }
 
-  // Eigene offene Aufgaben mit Fälligkeit als ganztägiger Eintrag mit Erinnerung um 8 Uhr
+  // Eigene offene Aufgaben mit Fälligkeit als ganztägiger Eintrag mit Erinnerung
+  // am_tag: 8 Uhr am Fälligkeitstag, vortag: 9 Uhr am Tag davor, zwei_tage: 9 Uhr zwei Tage vorher
+  const triggers = { am_tag: "PT8H", vortag: "-PT15H", zwei_tage: "-P1DT15H" };
   const tasks = e.app.findRecordsByFilter("tasks", "assignee = {:me} && status != 'erledigt' && due != ''", "due", 1000, 0, { me: user.id });
   for (const t of tasks) {
     const due = toDate(t.get("due"));
+    const rem = t.get("reminder") || "am_tag";
+    const alarm = rem === "keine" ? [] : ["BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + esc(t.get("title"))), "TRIGGER:" + (triggers[rem] || "PT8H"), "END:VALARM"];
     lines.push(
       "BEGIN:VEVENT", "UID:task-" + t.id + "@synergrow", "DTSTAMP:" + stamp(now),
       "DTSTART;VALUE=DATE:" + day(due), "DTEND;VALUE=DATE:" + day(nextDay(due)),
       fold("SUMMARY:" + esc("Aufgabe: " + t.get("title"))),
-      "BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + esc(t.get("title"))), "TRIGGER:PT8H", "END:VALARM",
+      ...alarm,
       "END:VEVENT"
     );
   }

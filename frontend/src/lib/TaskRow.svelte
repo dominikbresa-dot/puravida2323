@@ -1,10 +1,11 @@
 <script>
-	import { setStatus } from '#lib/store.svelte.js';
+	import { app, setStatus } from '#lib/store.svelte.js';
 	import { displayName } from '#lib/pb.js';
 	import { dueLabel, dueTone } from '#lib/dates.js';
 	import Icon from '#lib/Icon.svelte';
 
-	let { task, onopen, compact = false } = $props();
+	let { task, onopen, compact = false, showProject = true } = $props();
+	const proj = $derived(showProject && task.project ? app.projects.find((p) => p.id === task.project) : null);
 	const done = $derived(task.status === 'erledigt');
 	const person = $derived(task.expand?.assignee);
 
@@ -26,12 +27,14 @@
 				<span class="pill {dueTone(task.due, done)}">{dueLabel(task.due)}</span>
 			{/if}
 			{#if task.status === 'in_arbeit'}<span class="pill progress">In Arbeit</span>{/if}
+			{#if proj}<span class="pill proj" style="--c:{proj.color || '#3DD68C'}">{proj.name}</span>{/if}
 			<span class="muted who">{person ? displayName(person) : 'Zuständigkeit offen'}</span>
 		</span>
 	</button>
 </div>
 
 <style>
+	.proj { background: color-mix(in srgb, var(--c) 22%, #fff); color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 	.row {
 		display: flex;
 		align-items: flex-start;

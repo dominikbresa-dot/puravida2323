@@ -13,6 +13,8 @@ export const app = $state({
 	activity: [],
 	folders: [],
 	files: [],
+	projects: [],
+	protocols: [],
 	loaded: false,
 	error: ''
 });
@@ -37,7 +39,9 @@ const sorters = {
 	notes: (a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : a.updated < b.updated ? 1 : -1),
 	activity: (a, b) => (a.created < b.created ? 1 : -1),
 	folders: (a, b) => a.name.localeCompare(b.name, 'de'),
-	files: (a, b) => (a.updated < b.updated ? 1 : -1)
+	files: (a, b) => (a.updated < b.updated ? 1 : -1),
+	projects: (a, b) => ((a.start || '9') < (b.start || '9') ? -1 : (a.start || '9') > (b.start || '9') ? 1 : a.name.localeCompare(b.name, 'de')),
+	protocols: (a, b) => ((a.meeting_date || a.created) < (b.meeting_date || b.created) ? 1 : -1)
 };
 
 // Welche Felder auf Personen zeigen
@@ -48,7 +52,9 @@ const people = {
 	notes: ['created_by'],
 	activity: ['actor'],
 	folders: ['created_by'],
-	files: ['created_by', 'handoff_to']
+	files: ['created_by', 'handoff_to'],
+	projects: ['lead', 'created_by'],
+	protocols: ['created_by']
 };
 
 function withPeople(name, rec) {
@@ -76,18 +82,23 @@ function drop(name, id) {
 
 let subscribed = false;
 
+// Protokolle ohne den langen Volltext laden
+const PROTOCOL_FIELDS = 'id,collectionId,title,meeting_date,participants,status,task_count,project,created_by,created,updated,pdf';
+
 export async function loadAll() {
 	try {
 		app.users = await pb.collection('users').getFullList({ sort: 'name' });
 		const fromDate = new Date(Date.now() - 120 * 86400000).toISOString().replace('T', ' ');
-		const [tasks, events, contacts, notes, activity, folders, files] = await Promise.all([
+		const [tasks, events, contacts, notes, activity, folders, files, projects, protocols] = await Promise.all([
 			pb.collection('tasks').getFullList(),
 			pb.collection('events').getFullList({ filter: pb.filter('start >= {:from}', { from: fromDate }) }),
 			pb.collection('contacts').getFullList(),
 			pb.collection('notes').getFullList(),
 			pb.collection('activity').getList(1, 100, { sort: '-created' }).then((r) => r.items),
 			pb.collection('folders').getFullList(),
-			pb.collection('files').getFullList({ expand: 'latest' })
+			pb.collection('files').getFullList({ expand: 'latest' }),
+			pb.collection('projects').getFullList(),
+			pb.collection('protocols').getFullList({ fields: PROTOCOL_FIELDS })
 		]);
 		const fill = (name, list) => (app[name] = list.map((r) => withPeople(name, r)).sort(sorters[name]));
 		fill('tasks', tasks);
@@ -97,6 +108,8 @@ export async function loadAll() {
 		fill('activity', activity);
 		fill('folders', folders);
 		fill('files', files);
+		fill('projects', projects);
+		fill('protocols', protocols);
 		app.loaded = true;
 		app.error = '';
 	} catch (err) {
@@ -105,8 +118,8 @@ export async function loadAll() {
 	}
 	if (!subscribed) {
 		subscribed = true;
-		for (const name of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files']) {
-			const opts = name === 'files' ? { expand: 'latest' } : {};
+		for (const name of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files', 'projects', 'protocols']) {
+			const opts = name === 'files' ? { expand: 'latest' } : name === 'protocols' ? { fields: PROTOCOL_FIELDS } : {};
 			pb.collection(name).subscribe('*', (e) => {
 				if (e.action === 'delete') drop(name, e.record.id);
 				else put(name, e.record);
@@ -150,7 +163,7 @@ export function logout() {
 	pb.realtime.unsubscribe();
 	subscribed = false;
 	pb.authStore.clear();
-	for (const k of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files', 'users']) app[k] = [];
+	for (const k of ['tasks', 'events', 'contacts', 'notes', 'activity', 'folders', 'files', 'projects', 'protocols', 'users']) app[k] = [];
 	app.loaded = false;
 }
 

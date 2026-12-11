@@ -20,3 +20,21 @@ export const TAGS = [
 export function tag(id) {
 	return TAGS.find((t) => t.id === id);
 }
+
+// Erinnerungen an Aufgaben (kommen übers Kalender-Abo aufs Handy, später auch per E-Mail)
+export const REMINDERS = [
+	{ id: 'am_tag', label: 'Am Tag, 8 Uhr' },
+	{ id: 'vortag', label: 'Am Vortag, 9 Uhr' },
+	{ id: 'zwei_tage', label: 'Zwei Tage vorher' },
+	{ id: 'keine', label: 'Keine' }
+];
+
+// Projekte: Farben und Status
+export const PROJECT_COLORS = ['#3DD68C', '#7FB3F5', '#F2C46D', '#F4A77A', '#B7A6F0', '#E9A3C9', '#5FC4C0'];
+export const PROJECT_STATUS = [
+	{ id: 'geplant', label: 'Geplant' },
+	{ id: 'laufend', label: 'Läuft' },
+	{ id: 'pausiert', label: 'Pausiert' },
+	{ id: 'fertig', label: 'Fertig' }
+];
+export const projectStatus = (id) => PROJECT_STATUS.find((s) => s.id === id) ?? PROJECT_STATUS[0];

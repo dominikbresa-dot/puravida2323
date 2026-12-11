@@ -15,8 +15,14 @@ Audio und PDF, Versionen, Kommentare mit Markierung im Foto und Zeitstempel im V
 Status (In Arbeit, Zur Prüfung, Freigegeben) und Weitergabe mit automatischer Aufgabe.
 Dateien sind geschützt und nur angemeldet mit Token abrufbar.
 
+**Etappe 4 (fertig):** Projekte mit Zeitstrahl (Projekte, Aufgaben, Termine auf einer Achse),
+Protokoll-PDF hochladen, Aufgaben mit Person, Frist und Erinnerung erkennen, prüfen, anlegen.
+Kontora-Protokolle werden fest erkannt (ohne KI, läuft im Browser). Für andere Formate gibt es eine
+optionale KI-Auswertung über Mistral (EU), aktiv sobald auf dem Server `MISTRAL_API_KEY` gesetzt ist.
+Erinnerungen pro Aufgabe (am Tag, Vortag, zwei Tage vorher) kommen über das Kalender-Abo aufs Handy.
+
 Nächste Etappen: Server online (Hetzner, Object Storage, Backups, E-Mail-Erinnerungen),
-gemeinsames Bearbeiten von Office-Dateien, Wochenprotokoll zu Aufgaben, Zeitstrahl.
+gemeinsames Bearbeiten von Office-Dateien.
 
 ## Aufbau
 
